@@ -1,0 +1,66 @@
+AHU QUICK SELECT – TRIỂN KHAI LÊN VERCEL VỚI ĐĂNG NHẬP MÃ PIN
+(cùng cách làm với app Coil Designer và Cửa Panel)
+
+Cấu trúc thư mục (giữ nguyên, không đổi tên file):
+  index.html  login.html  middleware.js  package.json  vercel.json  sw.js  manifest.webmanifest  icon-*.png  apple-touch-icon.png
+  (config.json: tạo sau, xem mục "Cấu hình chung")
+
+1) Đưa mã lên GitHub (làm 1 lần)
+   - github.com → New repository → tên ví dụ "ahu-quick" → chọn PRIVATE → Create.
+   - Bấm "uploading an existing file" → kéo thả TẤT CẢ file trong thư mục này → Commit changes.
+
+2) Tạo project trên Vercel (làm 1 lần)
+   - vercel.com → Add New… → Project → Import repository "ahu-quick".
+   - Framework Preset: Other. Không cần Build Command. Bấm Deploy.
+   - Mỗi app là một project riêng (link riêng), không gộp chung project với Coil Designer.
+
+3) Khai báo mã PIN (Settings → Environment Variables), áp dụng cho Production:
+   - APP_PINS     = mã:Tên, mã:Tên, …   ví dụ dạng:  xxxxxx:Lan, yyyyyy:Hoan
+                    (mỗi người một mã 4–8 chữ số, dạng PIN:Tên, cách nhau bằng dấu phẩy;
+                     nên dùng 6 số, không dùng 123456, 000000, ngày sinh…; có thể dùng lại mã của app Coil)
+   - AUTH_SECRET  = một chuỗi ngẫu nhiên dài ≥ 32 ký tự (gõ bừa chữ + số), KHÁC chuỗi của app Coil
+   - SESSION_DAYS = 30   (số ngày giữ đăng nhập, tuỳ chọn)
+   Sau khi lưu: Deployments → bản mới nhất → ⋯ → Redeploy (biến môi trường chỉ có hiệu lực sau khi deploy lại).
+
+4) Kiểm tra: mở https://<tên-project>.vercel.app → phải hiện màn hình nhập PIN "AHU Quick Select".
+   Nhập sai → "Mã PIN không đúng". Nhập đúng → vào app; góc trên bên phải hiện tên người đăng nhập và nút Đăng xuất.
+
+Quản lý người dùng
+   - Thêm người: thêm "PIN:Tên" vào APP_PINS → Redeploy → gửi link + mã PIN cho người đó (gửi riêng, không gửi chung nhóm).
+   - Thu hồi: xoá mục của người đó khỏi APP_PINS → Redeploy. Người đó bị đăng xuất ngay.
+   - Đăng xuất tất cả: đổi AUTH_SECRET → Redeploy.
+
+CẬP NHẬT PHIÊN BẢN APP – CHỈ THAY FILE index.html
+   - Lấy file index.html mới (Claude gửi, hoặc trong thư mục AHU-Quick\Vercel sau khi build).
+   - GitHub → repository "ahu-quick" → Add file → Upload files → kéo index.html vào (ghi đè) → Commit changes.
+   - Vercel tự deploy lại (~1 phút, Deployments → Ready). Không cần sửa sw.js, không cần đổi biến môi trường, không cần Redeploy;
+     config.json giữ nguyên.
+   - Kiểm tra: trong app bấm Cài đặt → dòng dưới chữ "Cài đặt" ghi số phiên bản mới.
+     Máy đang mở app: tải lại trang (Ctrl+Shift+R trên máy tính); app đã cài: đóng hẳn rồi mở lại.
+   - Quay lại bản trước: upload đè index.html của phiên bản trước (giữ lại file cũ mỗi lần cập nhật).
+
+Cài lên máy
+   - Máy tính: mở link bằng Chrome/Edge → biểu tượng "Cài đặt ứng dụng" trên thanh địa chỉ.
+   - Android: Chrome → ⋮ → "Cài đặt ứng dụng" / "Thêm vào màn hình chính".
+   - iPhone: Safari → nút Chia sẻ → "Thêm vào MH chính".
+   - Trong app, nút "Điện thoại" hiện link để sao chép gửi sang máy khác.
+
+Cấu hình chung (config.json): đơn giá, loại phòng, quy chuẩn, Kết quả Puresci, thông tin công ty
+   - Đăng nhập app → Cài đặt → nhập đơn giá, quy chuẩn, thông tin công ty… (thẻ Đơn giá, Quy chuẩn, Công ty…).
+   - Thẻ Đơn giá → "Xuất file cấu hình chung (config.json)" → máy tải về config.json.
+   - GitHub → repository → Add file → Upload files → kéo config.json vào (cùng chỗ với index.html) → Commit.
+   - Vercel tự cập nhật; mọi người mở lại app sẽ dùng cấu hình mới. Muốn sửa: làm lại các bước trên, file mới ghi đè file cũ.
+   - Sửa đơn giá trên một máy mà không xuất file thì chỉ có tác dụng trên máy đó đến khi mở lại app.
+   - Chuyển đơn giá đang có trong bản claude.ai sang: mở bản claude.ai → Cài đặt → Đơn giá → "Xuất file cấu hình chung (config.json)",
+     rồi tải file đó lên GitHub như trên.
+   - config.json nằm sau màn hình PIN, người ngoài không đọc được.
+
+Dữ liệu dự án
+   - Dự án lưu trên trình duyệt của từng máy (Dự án → Lưu dự án). Đổi máy thì dự án không đi theo.
+   - Xuất PDF/Excel cần mạng ở lần dùng đầu (tải thư viện); sau đó máy đã cài app dùng được cả khi mất mạng.
+
+Lưu ý bảo mật
+   - Mã PIN được kiểm tra trên máy chủ Vercel (middleware.js), không nằm trong trang web, nên xem mã nguồn trang không lộ PIN.
+   - Mỗi lần nhập sai bị chậm ~1 giây. Dùng PIN 6 số để khó đoán hơn.
+   - Repository GitHub để PRIVATE. Không ghi mã PIN vào file nào trong repository – chỉ khai trong biến môi trường Vercel.
+   - Máy đã từng đăng nhập vẫn mở được bản lưu sẵn khi mất mạng (chế độ offline).

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AHU Quick Select – Đăng nhập</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b6e78">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root { --bg:#f3f5f6; --card:#fff; --ink:#15202a; --muted:#4e5c69; --line:#d6dde2; --press:#e6edef; --accent:#0b6e78; --accent2:#095b63; --on-accent:#fff; --bad:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e1317; --card:#151c22; --ink:#e5ecf1; --muted:#a3b2be; --line:#29343d; --press:#1b242b; --accent:#3fb3bd; --accent2:#5cc3cc; --on-accent:#04282c; --bad:#f2877d; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { min-height: 100%; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+  .box { width: min(420px, 100%); text-align: center; }
+  .logo { width: 56px; height: 56px; border-radius: 14px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; margin: 0 auto 18px; }
+  .logo svg { width: 38px; height: 27px; }
+  h1 { font-size: 28px; margin: 0 0 10px; letter-spacing: -.01em; }
+  p.sub { margin: 0 0 22px; color: var(--muted); font-size: 17px; }
+  .dots { display: flex; gap: 16px; justify-content: center; height: 28px; margin-bottom: 36px; }
+  .dot { width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid var(--muted); transition: background .12s, border-color .12s; }
+  .dot.on { background: var(--accent); border-color: var(--accent); }
+  .dots.err .dot { border-color: var(--bad); }
+  .dots.err { animation: shake .35s; }
+  @keyframes shake { 20%,60% { transform: translateX(-8px) } 40%,80% { transform: translateX(8px) } }
+  @media (prefers-reduced-motion: reduce) { .dots.err { animation: none; } }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .pad button { height: 74px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); font-size: 30px; font-weight: 700; color: var(--ink); cursor: pointer; font-family: inherit; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .pad button:hover { border-color: var(--muted); }
+  .pad button:active { background: var(--press); transform: scale(.98); }
+  .pad svg { width: 30px; height: 30px; }
+  .go { width: 100%; margin-top: 18px; height: 72px; border: 0; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-size: 24px; font-weight: 800; letter-spacing: .02em; cursor: pointer; font-family: inherit; touch-action: manipulation; }
+  .go:hover { background: var(--accent2); }
+  .go:disabled { opacity: .6; cursor: progress; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .msg { min-height: 24px; margin-top: 14px; color: var(--bad); font-weight: 600; }
+  .foot { margin-top: 26px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 380px) { .pad button { height: 64px; } .go { height: 62px; } }
+</style>
+</head>
+<body>
+<main><div class="box">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 40 28"><rect x="1.5" y="3" width="37" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7v12M12 7l-3 4 3 4-3 4" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="16" y="7" width="5" height="12" fill="currentColor" opacity=".45"/><circle cx="29.5" cy="13" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="29.5" cy="13" r="1.4" fill="currentColor"/></svg></div>
+  <h1>AHU Quick Select</h1>
+  <p class="sub">Nhập mã PIN của bạn</p>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="pad" id="pad">
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+    <button type="button" data-k="back" aria-label="Xoá một số"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg></button>
+    <button type="button" data-k="0">0</button><button type="button" data-k="clear" aria-label="Xoá hết">C</button>
+  </div>
+  <button type="button" class="go" id="go">ĐĂNG NHẬP</button>
+  <div class="msg" id="msg" role="alert"></div>
+  <div class="foot">Chọn cấu hình AHU · bản vẽ · giá sơ bộ</div>
+</div></main>
+<script>
+  const MAX = 8; let pin = '';
+  const dots = document.getElementById('dots'), msg = document.getElementById('msg'), go = document.getElementById('go');
+  function draw() { const n = Math.max(4, pin.length); dots.innerHTML = Array.from({ length: n }, (_, i) => `<span class="dot${i < pin.length ? ' on' : ''}"></span>`).join(''); }
+  function key(k) {
+    if (go.disabled) return;
+    msg.textContent = ''; dots.classList.remove('err');
+    if (k === 'back') pin = pin.slice(0, -1); else if (k === 'clear') pin = ''; else if (/^\d$/.test(k) && pin.length < MAX) pin += k;
+    draw();
+  }
+  async function login() {
+    if (go.disabled) return;
+    if (pin.length < 4) { msg.textContent = 'Mã PIN gồm ít nhất 4 số'; return; }
+    go.disabled = true; go.textContent = 'ĐANG KIỂM TRA…';
+    try {
+      const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin }), credentials: 'same-origin' });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.ok) { location.replace('/index.html'); return; }
+      msg.textContent = d.msg || 'Mã PIN không đúng'; dots.classList.add('err'); pin = ''; draw();
+    } catch (e) { msg.textContent = 'Không kết nối được máy chủ'; }
+    go.disabled = false; go.textContent = 'ĐĂNG NHẬP';
+  }
+  document.getElementById('pad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) key(b.dataset.k); });
+  go.addEventListener('click', login);
+  addEventListener('keydown', e => { if (/^\d$/.test(e.key)) key(e.key); else if (e.key === 'Backspace') key('back'); else if (e.key === 'Escape' || e.key === 'Delete') key('clear'); else if (e.key === 'Enter') { e.preventDefault(); login(); } });
+  // đã đăng nhập (còn phiên) thì vào thẳng app
+  fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' }).then(r => { if (r.ok) location.replace('/index.html'); }).catch(() => {});
+  draw();
+</script>
+</body>
+</html>
